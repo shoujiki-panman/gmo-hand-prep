@@ -8,6 +8,12 @@
 
 すべて MacBook Air（M5・32GB）上の MuJoCo シミュレーションで行い、実機は使っていません。
 
+## チームの実機：SO-101
+
+チームのメンバーが自分で組み立てた、学習用のロボットアーム [SO-101](https://github.com/TheRobotStudio/SO-ARM100) です（写真は本人提供）。部品の多くは 3D プリンターで作られています。
+
+<img src="media/team_so101.jpg" alt="チームのメンバーが組み立てた SO-101" width="360">
+
 ## 結果のまとめ
 
 | 学習の段階 | 成功 | 様子 |
@@ -263,7 +269,7 @@ G1 の動画は、Unitree の [unitree_ros](https://github.com/unitreerobotics/u
 | `sim/grip_hold.py` | 道具を固定せず指だけで持てるかを試す |
 | `sim/grasp_search.py` | 持ち方の候補を 600通り作り、物理で落ちないものを残す |
 | `sim/chop_collect_rand.py` ・ `sim/chop_eval_rand.py` | ばらつき入りのお手本を集める・学習した ACT を評価する |
-| `media/` | README の動画（GIF） |
+| `media/` | README の動画（GIF）と、チームの SO-101 の写真 |
 
 ## 使ったもの
 
