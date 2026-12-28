@@ -16,8 +16,12 @@ def ik(p, R, q0, iters=60, w=0.12, ref=None):
         er = 0.5 * np.array([E[2, 1] - E[1, 2], E[0, 2] - E[2, 0], E[1, 0] - E[0, 1]])
         if np.linalg.norm(ep) < 2e-5 and np.linalg.norm(er) < 2e-4: break
         mujoco.mj_jacBody(KM, KD, jp, jr, BID); A = np.vstack([jp[:, JV], w * jr[:, JV]]); e = np.concatenate([ep, w * er])
-        Ai = A.T @ np.linalg.inv(A @ A.T + 1e-7 * np.eye(6)); dq = Ai @ e
-        dq += (np.eye(7) - Ai @ A) @ (0.05 * (ref - q))
+        free = np.ones(7, bool); pull = 0.05 * (ref - q)
+        for _k in range(3):                                            # 限界に来て、さらに外へ動こうとする関節は止め、残りの関節で解き直す（ひじの逃げを使う）
+            F = A[:, free]; Ai = F.T @ np.linalg.inv(F @ F.T + 1e-7 * np.eye(6)); dq = np.zeros(7); dq[free] = Ai @ e + (np.eye(free.sum()) - Ai @ F) @ pull[free]
+            stop = free & (((q >= HI - 1e-9) & (dq > 0)) | ((q <= LO + 1e-9) & (dq < 0)))
+            if not stop.any() or free.sum() - stop.sum() < 5: break
+            free &= ~stop
         q = np.clip(q + np.clip(dq, -.15, .15), LO, HI)
     KD.qpos[JQ] = q; mujoco.mj_kinematics(KM, KD); mujoco.mj_comPos(KM, KD)
     ep = p - KD.xpos[BID]; E = R @ KD.xmat[BID].reshape(3, 3).T

@@ -9,7 +9,9 @@ import mujoco_warp as mjw
 from hand_geom import tp, tl, cp, g1
 
 HARD_REF, HARD_IMP = [0.004, 1], [0.95, 0.99, 0.001, 0.5, 2]
-PLATES = np.array(tp.PLATES, float)          # 皿1・皿2 の中心（m）
+import os as _os
+PLATES = np.array(tp.PLATES, float) + [float(_os.environ.get("PLATE_DX", 0)), float(_os.environ.get("PLATE_DY", -.08))]   # 皿1・皿2 の中心（m）。ずらすのは、ロボットの立ち位置を変えるのと同じ
+tp.PLATES = [tuple(p) for p in PLATES]
 PLATE_R, RIM_H = 0.075, 0.006                # 皿の半径・縁の高さ（仮。大会の皿は未公表）
 TOP = tp.PLATE_TOP                           # 皿の面の高さ
 R_ARM = tl.ARM_R

@@ -5,10 +5,14 @@ import handrig
 ANG = np.arctan((TW["gap"] / 2) / TW["L"]); QT = 18; QH = 25
 JH = ["right_thumb_metacarpal_joint", "right_thumb_proximal_joint", "right_thumb_distal_joint"] + [f"right_{f}_{p}_joint" for f in ("index", "middle", "ring", "pinky") for p in ("proximal", "distal")]
 class FreeScene(Scene):
-    def __init__(s, sizes, w, h, **k):
-        s.free = True; super().__init__(sizes, w, h, **k)
+    def __init__(s, sizes, w, h, stand=None, **k):
+        s.free = True; s.stand = stand; super().__init__(sizes, w, h, **k)
         s.jh = np.array([s.m.joint(j).qposadr[0] for j in JH])
     def tool(s, W):
+        if s.stand is not None:                          # ピンセット置き（位置 x,y・向き・高さ・台2本）
+            (x, y, a), hh, rails = s.stand; b = W.add_body(name="stand", pos=[x, y, 0.72], quat=quat_yaw(a).tolist())
+            for r0, th in rails: b.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX, size=[th, .02, hh / 2], pos=[r0, 0, hh / 2], rgba=[.20, .45, .62, 1])
+            b.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX, size=[(rails[1][0] - rails[0][0]) / 2, .02, .0012], pos=[(rails[0][0] + rails[1][0]) / 2, 0, .0012], rgba=[.20, .45, .62, 1])
         L1 = TW["L"] - TW["Lt"]
         for n, sg in (("upper", 1), ("lower", -1)):
             b = W.add_body(name="v_" + n, mocap=True); d = np.array([1., 0, 0]); off = np.array([0, sg * TW["th"], 0])

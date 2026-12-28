@@ -4,7 +4,7 @@
 - 指は6つのモーターぶんだけ動かす（先の関節は連動）。力の上限はモデルの値
 - 形は本物に寄せて「平たい板」（前の試験は丸棒で、回って抜けていた）
 """
-import numpy as np, mujoco, warp as wp
+import os, numpy as np, mujoco, warp as wp
 wp.config.quiet = True
 import mujoco_warp as mjw
 from scipy.spatial import ConvexHull
@@ -17,7 +17,7 @@ MAIN = ["right_thumb_metacarpal_joint", "right_thumb_proximal_joint", "right_ind
 FMAX = [0.5, 1.1, 2.0, 2.0, 2.0, 2.0]                     # N·m（Unitree モデルの上限）
 KP = 5.0
 # ピンセット（m）。長さ12cm、幅9mm→先4mm、板厚1.5mm、先の開き（内側）、ばね
-TW = dict(L=0.12, w=0.0045, wt=0.002, th=0.00075, Lt=0.035, gap=0.024, k=0.60, mass=0.006)
+TW = dict(L=0.12, w=float(os.environ.get("TW_W", 0.0045)), wt=0.002, th=0.00075, Lt=0.035, gap=0.024, k=0.60, mass=0.006)
 PAD_MU, PAD_TOR = 0.8, 0.004                               # 指先のゴムと金属の摩擦（仮）
 
 
