@@ -1,0 +1,4 @@
+out/
+__pycache__/
+MUJOCO_LOG.TXT
+libfast.so
